@@ -1,9 +1,22 @@
 // Load content maintained in JSON before binding interactions to its elements.
-const contentResponse = await fetch('data/content.json');
-if (!contentResponse.ok) {
-  throw new Error(`Could not load portfolio content (${contentResponse.status})`);
+let portfolioContent;
+try {
+  const contentResponse = await fetch('data/content.json');
+  if (!contentResponse.ok) {
+    throw new Error(`Could not load portfolio content (${contentResponse.status})`);
+  }
+  portfolioContent = await contentResponse.json();
+} catch (error) {
+  portfolioContent = {
+    techStack: [
+      { category: 'Technologies', skills: ['Python', 'Django', 'DRF', 'FastAPI', 'REST APIs', 'ReactJS', 'JavaScript'] },
+      { category: 'Cloud & DevOps', skills: ['Docker', 'Google Kubernetes Engine', 'Google Cloud Platform', 'Git', 'GitHub Actions', 'Jenkins'] },
+      { category: 'Backend Runtime', skills: ['Gunicorn', 'Uvicorn', 'Daphne'] },
+      { category: 'Databases', skills: ['PostgreSQL', 'MySQL', 'Oracle', 'MS SQL', 'SQLite'] }
+    ],
+    experience: []
+  };
 }
-const portfolioContent = await contentResponse.json();
 
 const escapeHTML = value => String(value).replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -48,13 +61,15 @@ const htmlElement = document.documentElement;
 const savedTheme = localStorage.getItem('theme') || 'dark';
 if (savedTheme === 'light') {
   document.body.classList.add('light');
-  themeToggle.textContent = '☀️';
+  themeToggle.textContent = 'Light';
+  themeToggle.setAttribute('aria-pressed', 'true');
 }
 
 themeToggle.addEventListener('click', () => {
   document.body.classList.toggle('light');
   const isLight = document.body.classList.contains('light');
-  themeToggle.textContent = isLight ? '☀️' : '🌙';
+  themeToggle.textContent = isLight ? 'Light' : 'Dark';
+  themeToggle.setAttribute('aria-pressed', String(isLight));
   localStorage.setItem('theme', isLight ? 'light' : 'dark');
 });
 
@@ -82,7 +97,7 @@ const observerOptions = {
 const observer = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
-      entry.target.style.animation = 'fadeInUp 0.6s ease-out forwards';
+      entry.target.classList.add('is-visible');
       observer.unobserve(entry.target);
     }
   });
@@ -90,7 +105,6 @@ const observer = new IntersectionObserver((entries) => {
 
 // Observe cards and items
 document.querySelectorAll('.project-card, .experience-item, .opensource-card, .highlight-item, .skill-category, .stat-box').forEach(el => {
-  el.style.opacity = '0';
   observer.observe(el);
 });
 
@@ -257,7 +271,7 @@ function animateReadingSequence(lines) {
         // Create reading hand tooltip with proper styling
         const tooltip = document.createElement('div');
         tooltip.className = 'reading-tooltip';
-        tooltip.textContent = '👆🏻';
+        tooltip.textContent = 'Match';
         tooltip.style.display = 'block';
         tooltip.style.visibility = 'visible';
         tooltip.style.opacity = '1';
